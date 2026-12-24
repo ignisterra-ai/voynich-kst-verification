@@ -30,7 +30,7 @@
 | 聲明 | 預期值 | 驗證方式 |
 |:-----|:-------|:---------|
 | 手稿處理總行數 | **5,390** | 執行 `coverage_calculator.py` |
-| 字典覆蓋率 | **99.9%（5387/5390 行）** | `coverage_calculator.py` + `dictionary_v15_keys.json` |
+| 可轉錄的行數 | **99.9%（5387/5390 行）** | 執行 `coverage_calculator.py`；說明見 [C2](docs/Statistical_Claims.md) |
 | 字典詞條數 | **799 個索引** | 計算字典中的詞條數 |
 | CEVA-英文對應機率 | **≈ 4.8 × 10⁻¹²** | 執行 `probability_calculator.py` |
 | 最高頻詞 "daiin" | **≥ 861 次** | 與 voynichese.com 交叉比對 |
@@ -62,7 +62,7 @@
 | 工具 | 說明 | 檔案 |
 |:-----|:-----|:-----|
 | **KST Cleaner v1.11** | CEVA → EVA_KS 標準化 | `tools/kst_cleaner_v1_11.html` |
-| **Coverage Calculator** | 驗證翻譯覆蓋率聲明 | `tools/coverage_calculator.py` |
+| **Coverage Calculator** | 計算可轉錄的行數，以及字典與文本的吻合度 | `tools/coverage_calculator.py` |
 | **Probability Calculator** | CEVA-英文對應機率計算 | `tools/probability_calculator.py` |
 | **Independent Verification** | 完整驗證腳本 | `verification/independent_verification.py` |
 
@@ -114,10 +114,10 @@ git clone https://github.com/ignisterra-ai/voynich-kst-verification.git
 cd voynich-kst-verification
 ```
 
-### 2. 驗證覆蓋率聲明
+### 2. 檢查可轉錄行數與字典吻合度
 
 ```bash
-python tools/coverage_calculator.py --input your_kst_data.tsv
+python tools/coverage_calculator.py --input your_kst_data.tsv --no-single-letters
 ```
 
 ### 3. 驗證機率聲明

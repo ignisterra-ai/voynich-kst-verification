@@ -30,7 +30,7 @@ This is not a place to argue about "whether the decoding is correct" — it's a 
 | Claim | Expected | How to Verify |
 |:------|:---------|:--------------|
 | Total manuscript lines processed | **5,390** | Run `coverage_calculator.py` |
-| Dictionary coverage rate | **99.9% (5387/5390 lines)** | `coverage_calculator.py` + `dictionary_v15_keys.json` |
+| Readable lines | **99.9% (5387/5390 lines)** | Run `coverage_calculator.py`; see [C2](docs/Statistical_Claims.md) |
 | Dictionary entries | **799 keys** | Count entries in dictionary |
 | CEVA-English mapping probability | **≈ 4.8 × 10⁻¹²** | Run `probability_calculator.py` |
 | Most frequent word "daiin" | **≥ 861 tokens** | Cross-check with voynichese.com |
@@ -62,7 +62,7 @@ This is consistent with the original manuscript condition at Yale Beinecke Libra
 | Tool | Description | File |
 |:-----|:------------|:-----|
 | **KST Cleaner v1.11** | CEVA → EVA_KS standardization | `tools/kst_cleaner_v1_11.html` |
-| **Coverage Calculator** | Verify translation coverage claims | `tools/coverage_calculator.py` |
+| **Coverage Calculator** | Count readable lines and measure how well the dictionary fits | `tools/coverage_calculator.py` |
 | **Probability Calculator** | CEVA-English correspondence probability | `tools/probability_calculator.py` |
 | **Independent Verification** | Complete verification script | `verification/independent_verification.py` |
 
@@ -114,10 +114,10 @@ git clone https://github.com/ignisterra-ai/voynich-kst-verification.git
 cd voynich-kst-verification
 ```
 
-### 2. Verify Coverage Claims
+### 2. Check Readable Lines and Dictionary Fit
 
 ```bash
-python tools/coverage_calculator.py --input your_kst_data.tsv
+python tools/coverage_calculator.py --input your_kst_data.tsv --no-single-letters
 ```
 
 ### 3. Verify Probability Claims

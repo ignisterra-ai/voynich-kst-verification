@@ -10,12 +10,20 @@ are defined in the dictionary keys.
 Usage:
     python coverage_calculator.py --input kst_data.tsv
     python coverage_calculator.py --input kst_data.tsv --dictionary custom_dict.json
+    python coverage_calculator.py --input kst_data.tsv --no-single-letters
+    python coverage_calculator.py --input kst_data.tsv --no-single-letters --shuffle
+
+Read the plain result with care: the dictionary defines nearly every single letter, so
+almost any string of letters can be broken down into entries. --no-single-letters is the
+meaningful test, and --shuffle gives the baseline to compare it with.
 
 Author: Kelly Liu / Ignis Terra AI Solution
 License: Apache 2.0
 """
 
 import argparse
+import random
+import re
 import json
 import csv
 import sys
@@ -58,10 +66,24 @@ def extract_words_from_eva(eva_text: str) -> list:
     return cleaned
 
 
-def calculate_coverage(input_path: str, dictionary: set) -> dict:
+def shuffle_letters(words: list, seed: int = 1) -> list:
+    """Control text: the same word lengths and letters, in random order."""
+    letters = [c for w in words for c in w]
+    random.Random(seed).shuffle(letters)
+    out, i = [], 0
+    for w in words:
+        out.append(''.join(letters[i:i + len(w)]))
+        i += len(w)
+    return out
+
+
+def calculate_coverage(input_path: str, dictionary: set, shuffle: bool = False) -> dict:
     """Calculate coverage statistics for input TSV file."""
     total_words = 0
     defined_words = 0
+    total_lines = 0
+    unreadable_lines = 0
+    all_words = []
     undefined_list = []
     word_freq = Counter()
     
@@ -84,24 +106,29 @@ def calculate_coverage(input_path: str, dictionary: set) -> dict:
                 continue
             
             eva_text = row[eva_col]
-            words = extract_words_from_eva(eva_text)
-            
-            for word in words:
-                total_words += 1
-                word_freq[word] += 1
-                
-                if word in dictionary:
-                    defined_words += 1
-                else:
-                    # Try recursive decomposition (onion peeling)
-                    if try_decompose(word, dictionary):
-                        defined_words += 1
-                    else:
-                        undefined_list.append(word)
+            total_lines += 1
+            # A line made only of [?###] markers can't be read in any transcription version
+            if re.fullmatch(r'(\[\?\w+\][.\s]*)+', eva_text.strip()):
+                unreadable_lines += 1
+            all_words.extend(extract_words_from_eva(eva_text))
+    
+    if shuffle:
+        all_words = shuffle_letters(all_words)
+    
+    for word in all_words:
+        total_words += 1
+        word_freq[word] += 1
+        # Direct match first, then recursive decomposition (onion peeling)
+        if word in dictionary or try_decompose(word, dictionary):
+            defined_words += 1
+        else:
+            undefined_list.append(word)
     
     coverage = (defined_words / total_words * 100) if total_words > 0 else 0
     
     return {
+        'total_lines': total_lines,
+        'readable_lines': total_lines - unreadable_lines,
         'total_words': total_words,
         'defined_words': defined_words,
         'undefined_count': len(undefined_list),
@@ -158,6 +185,15 @@ def main():
         help='Optional: Save results to JSON file'
     )
     
+    parser.add_argument(
+        '--no-single-letters', action='store_true',
+        help='Leave single-letter entries out of the dictionary (the meaningful test)'
+    )
+    parser.add_argument(
+        '--shuffle', action='store_true',
+        help='Control: shuffle the letters of the text first'
+    )
+    
     args = parser.parse_args()
     
     # Resolve paths
@@ -186,21 +222,25 @@ def main():
     
     # Load dictionary
     dictionary = load_dictionary_keys(str(dict_path))
+    if args.no_single_letters:
+        dictionary = {w for w in dictionary if len(w) > 1}
+        print(f"   Without single letters: {len(dictionary)} entries")
     
     # Calculate coverage
     print("⏳ Calculating coverage...")
-    results = calculate_coverage(str(input_path), dictionary)
+    results = calculate_coverage(str(input_path), dictionary, args.shuffle)
     
     # Display results
     print()
     print("=" * 60)
     print("📊 RESULTS")
     print("=" * 60)
+    print(f"Readable lines:            {results['readable_lines']:,} of {results['total_lines']:,}")
     print(f"Total words processed:     {results['total_words']:,}")
     print(f"Words in dictionary:       {results['defined_words']:,}")
     print(f"Words not in dictionary:   {results['undefined_count']:,}")
     print(f"")
-    print(f"✨ COVERAGE RATE:          {results['coverage_percent']}%")
+    print(f"✨ DICTIONARY FIT:         {results['coverage_percent']}%")
     print("=" * 60)
     
     if results['undefined_words']:

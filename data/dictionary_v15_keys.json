@@ -14,7 +14,7 @@
     "note": "This is a KEYS-ONLY dictionary. It shows WHICH words are defined, not WHAT they translate to."
   },
   "statistics": {
-    "coverage_claim": "99.9%",
+    "readable_lines": "5387 of 5390 (99.9%)",
     "methodology": "KST v1.3",
     "dictionary_version": "V15.0",
     "manuscript_lines": 5390,

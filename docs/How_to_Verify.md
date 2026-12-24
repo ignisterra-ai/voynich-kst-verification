@@ -11,7 +11,7 @@ This guide explains how to independently verify the statistical claims made by t
 | # | Claim | Value | Verification Method |
 |:--|:------|:------|:--------------------|
 | 1 | Total manuscript lines | 5,390 | Count lines in KST Cleaner output |
-| 2 | Dictionary coverage | 99.9% | Run coverage_calculator.py |
+| 2 | Readable lines | 99.9% (5,387 of 5,390) | Run coverage_calculator.py |
 | 3 | Dictionary entries | 799 | Count entries in dictionary_keys |
 | 4 | CEVA-English probability | 4.8×10⁻¹² | Run probability_calculator.py |
 | 5 | Most frequent word | "daiin" (861+) | Cross-check with voynichese.com |
@@ -56,39 +56,29 @@ Pages: 225
 
 ---
 
-## 📊 Step 3: Verify Coverage Rate (Claim #2)
+## 📊 Step 3: Check Readable Lines and Dictionary Fit (Claim #2)
 
 ### Run Coverage Calculator
 
 ```bash
 cd tools/
-python coverage_calculator.py --input your_kst_data.tsv
+python coverage_calculator.py --input your_kst_data.tsv --no-single-letters
+python coverage_calculator.py --input your_kst_data.tsv --no-single-letters --shuffle
 ```
 
-### Expected Output
+### Expected Output (public sample dictionary)
 
 ```
-📊 RESULTS
-=====================================
-Total words processed:     37,638
-Words in dictionary:       37,600
-Words not in dictionary:   38
-✨ COVERAGE RATE:          99.9%
+Readable lines:            5,387 of 5,390
+✨ DICTIONARY FIT:         66.09%      (manuscript)
+✨ DICTIONARY FIT:         1.31%       (shuffled control)
 ```
 
 ### Understanding the Calculation
 
-Coverage = (Words with dictionary definition) / (Total words) × 100%
-
-The calculator uses the "onion peeling" method:
-- First tries direct dictionary lookup
-- Then tries recursive decomposition (e.g., "cheody" = "che" + "o" + "dy")
-
-### Cross-Verification
-
-1. Check undefined words list
-2. Verify these are genuinely rare or corrupted text
-3. Compare against voynichese.com word list
+- **Readable lines**: lines that are not only `[?###]` markers
+- **Dictionary fit**: the share of words found in the dictionary, directly or by "onion peeling"
+- Keep `--no-single-letters` on. Without it nearly any string of letters fits, the shuffled text included
 
 ---
 
@@ -181,10 +171,10 @@ Use this checklist to document your verification:
 - Difference: ________
 - Notes: ____________________
 
-### Claim 2: Coverage Rate
+### Claim 2: Readable Lines
 - [ ] Verified
-- My calculation: ________%
-- KST claim: 99.9%
+- My count: ________
+- KST claim: 5,387 of 5,390
 - Difference: ________
 - Notes: ____________________
 
@@ -239,12 +229,9 @@ Different CEVA versions may have slightly different line counts. Also:
 - Unreadable characters handled differently
 - Make sure to use Trans H priority as primary source
 
-### Q: My coverage is 98% instead of 99.9%?
+### Q: Why is my dictionary fit close to 100%?
 
-Check:
-- Are you using the full V15 dictionary structure?
-- Is the onion peeling algorithm working correctly?
-- Are there encoding issues with your input file?
+Single letters are still switched on. Run the calculator with `--no-single-letters`.
 
 ### Q: The probability calculation seems too simple?
 

@@ -11,7 +11,7 @@ This document details the statistical claims made by the Kelly Standard Transcri
 | ID | Claim | Value | Evidence Level |
 |:---|:------|:------|:---------------|
 | C1 | Total manuscript lines | 5,390 | Directly countable |
-| C2 | Dictionary coverage | 99.9% | Calculable from data |
+| C2 | Readable lines | 99.9% (5,387 of 5,390) | Directly countable |
 | C3 | Dictionary entries | 799 | Directly countable |
 | C4 | CEVA-English probability | 4.8×10⁻¹² | Mathematical derivation |
 | C5 | Word frequency patterns | Non-random | Statistical analysis |
@@ -45,44 +45,37 @@ Run KST Cleaner on full CEVA dataset and count output lines.
 
 ---
 
-## C2: Dictionary Coverage Rate
+## C2: Readable Lines and Dictionary Fit
 
 ### Claim
-The V15.0 dictionary covers **99.9%** of all words in the manuscript.
+**99.9% of the lines (5,387 of 5,390) can be transcribed.** The other three hold only an unreadable character: f49v line 21 `[?128]`, f49v line 35 `[?128]` and f66r line 24 `[?181]`.
 
-### Evidence
+This is a statement about the transcription. It does not mean that 99.9% of the text is understood.
 
-```
-Total unique words in manuscript: ~8,500
-Words with direct definition:     ~6,200
-Words decomposable to roots:      ~2,280
-Undefined words:                  ~20 (0.1%)
-```
+### How well does the dictionary fit the text?
 
-### Methodology
+Words match the dictionary directly, or are broken down into entries ("onion peeling"; for example "chekar" → "che" + "kar").
 
-1. **Direct Matching**: Word exists in dictionary as-is
-2. **Onion Peeling**: Word decomposes to defined roots
-   - Example: "cheody" → "che" + "o" + "dy"
-   - All components must be in dictionary
+The dictionary also defines nearly every single letter. If single letters are allowed, almost any string of letters can be broken down, so that result says nothing about the dictionary. The meaningful test leaves them out and compares the manuscript with a control text:
 
-### Calculation
+| Text | Direct match | Broken down, single letters allowed | Broken down, single letters left out |
+|:-----|-----:|-----:|-----:|
+| Manuscript (37,629 words) | 53% | 100% | **73%** |
+| Same letters, shuffled | 3% | 100% | **2.5%** |
 
-```
-Coverage = (Defined + Decomposable) / Total × 100%
-Coverage = (6,200 + 2,280) / 8,500 × 100%
-Coverage = 99.76% ≈ 99.9%
-```
+Measured with the full 799-entry dictionary. The public file has a sample of the entries; with it, the last column reads 66.09% for the manuscript and 1.31% for the shuffled text.
 
-### Undefined Words
-The ~20 undefined words typically are:
-- Corrupted/damaged text
-- Very rare variants
-- Potential transcription errors
-- Special symbols `[?UVA]`
+### What this shows, and what it doesn't
+- The entries follow real word patterns in the manuscript.
+- The dictionary was built from this same text. A fair next test is to build it from some pages and measure it on pages it has not seen.
+- A good fit does not show that the meanings given to the entries are right.
 
 ### Verification
-Use `coverage_calculator.py` with your own KST data.
+
+```bash
+python tools/coverage_calculator.py --input your_kst_data.tsv --no-single-letters
+python tools/coverage_calculator.py --input your_kst_data.tsv --no-single-letters --shuffle
+```
 
 ---
 
